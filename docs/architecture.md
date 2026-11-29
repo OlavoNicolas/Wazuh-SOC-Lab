@@ -112,12 +112,12 @@ Serão documentadas três investigações controladas, contendo:
 - Hardening inicial do Ubuntu Server.
 - Configuração de acesso administrativo e firewall.
 - Preparação da estrutura de documentação.
-
-**Pendente:**
 - Instalação do Wazuh All-in-One.
 - Instalação e configuração do Sysmon.
 - Instalação do Wazuh Agent.
 - Integração do Windows com o servidor.
+
+**Pendente:**
 - Investigações e regras de detecção.
 
 ## 10. Tecnologias
