@@ -1,1 +1,17 @@
-q
+<!-- Custom rules - Wazuh SOC Lab -->
+
+<group name="sysmon,">
+  <rule id="100101" level="5">
+    <if_sid>61603</if_sid>
+    <description>Sysmon Event 1 - Process: $(win.eventdata.image) | User: $(win.eventdata.user) | Parent: $(win.eventdata.parentImage)</description>
+  </rule>
+</group>
+
+<group name="local,syslog,firewall,">
+  <rule id="100201" level="5">
+    <decoded_as>kernel</decoded_as>
+    <match>UFW BLOCK</match>
+    <description>UFW: blocked network connection.</description>
+    <group>firewall,network,</group>
+  </rule>
+</group>
