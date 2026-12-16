@@ -76,3 +76,6 @@ O bloqueio foi realizado com sucesso pelo firewall.
 
 ## 07 - Evidência
 <img width="1917" height="1077" alt="UFW log Wazuh Triagem" src="https://github.com/user-attachments/assets/f017163e-d90a-43c5-a3a4-f8c22bbbb4ff" />
+
+<img width="1917" height="1078" alt="Captura de tela 2026-12-16 201613" src="https://github.com/user-attachments/assets/ff63acb3-4431-4f3b-b4b6-472e907666de" />
+
