@@ -73,3 +73,6 @@ A consulta ao VirusTotal revelou classificações suspeitas para o IP de origem,
 Apesar disso, não existem evidências suficientes para confirmar uma atividade maliciosa direcionada ou um incidente de segurança.
 
 O bloqueio foi realizado com sucesso pelo firewall.
+
+## 07 - Evidência
+<img width="1917" height="1077" alt="UFW log Wazuh Triagem" src="https://github.com/user-attachments/assets/f017163e-d90a-43c5-a3a4-f8c22bbbb4ff" />
