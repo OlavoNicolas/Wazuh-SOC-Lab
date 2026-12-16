@@ -63,3 +63,6 @@ Entretanto, o registro isolado não permite identificar a origem exata da sessã
 O evento apresenta características compatíveis com uma atividade administrativa legítima.
 
 A confirmação contextual fornecida pelo operador reforça essa hipótese, mas não foi possível reconstruir a origem exata da sessão root a partir do registro disponível.
+
+## 07 - Evidência
+<img width="1917" height="1077" alt="Root log Wazuh Triagem" src="https://github.com/user-attachments/assets/ed365b5e-2911-4bb5-bec7-0789a09f16ef" />
