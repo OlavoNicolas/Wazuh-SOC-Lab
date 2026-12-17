@@ -1,0 +1,81 @@
+4688:
+{
+  "_index": "wazuh-alerts-4.x-2026.12.17",
+  "_id": "by2jhaIB0gB51uBcuPTl",
+  "_score": null,
+  "_source": {
+    "input": {
+      "type": "log"
+    },
+    "agent": {
+      "ip": "192.168.1.8",
+      "name": "Windows11-Lab",
+      "id": "001"
+    },
+    "manager": {
+      "name": "srv2195688"
+    },
+    "data": {
+      "win": {
+        "eventdata": {
+          "subjectLogonId": "0xadf35b4",
+          "parentProcessName": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+          "subjectDomainName": "OLAVO",
+          "tokenElevationType": "%%1938",
+          "newProcessId": "0x5d08",
+          "mandatoryLabel": "S-1-16-8192",
+          "newProcessName": "C:\\\\Windows\\\\System32\\\\schtasks.exe",
+          "targetLogonId": "0x0",
+          "subjectUserSid": "S-1-5-21-46347128-3960902555-4271765839-1001",
+          "processId": "0x39bc",
+          "commandLine": "\\\"C:\\\\WINDOWS\\\\system32\\\\schtasks.exe\\\" /create /tn SOC-Lab-Test /tr \\\"cmd.exe /c echo SOC-Lab-Test\\\" /sc once /st 23:59 /f",
+          "targetUserSid": "S-1-0-0",
+          "subjectUserName": "olavo"
+        },
+        "system": {
+          "eventID": "4688",
+          "keywords": "0x8020000000000000",
+          "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+          "level": "0",
+          "channel": "Security",
+          "opcode": "0",
+          "message": "\"Um novo processo foi criado.\r\n\r\nEntidade do Criador:\r\n\tID de Segurança:\t\tS-1-5-21-46347128-3960902555-4271765839-1001\r\n\tNome da Conta:\t\tolavo\r\n\tDomínio da Conta:\t\tOLAVO\r\n\tID de Logon:\t\t0xADF35B4\r\n\r\nEntidade de Destino:\r\n\tID de Segurança:\t\tS-1-0-0\r\n\tNome da Conta:\t\t-\r\n\tDomínio da Conta:\t\t-\r\n\tID de Logon:\t\t0x0\r\n\r\nv:\r\n\tID do Novo Processo:\t\t0x5d08\r\n\tNome do Novo Processo:\tC:\\Windows\\System32\\schtasks.exe\r\n\tTipo de Elevação do Token:\tTokenElevationTypeLimited (3)\r\n\tRótulo Obrigatório:\t\tS-1-16-8192\r\n\tID de Processo do Criador:\t0x39bc\r\n\tNome do Processo do Criador:\tC:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\r\n\tLinha de Comando do Processo:\t\"C:\\WINDOWS\\system32\\schtasks.exe\" /create /tn SOC-Lab-Test /tr \"cmd.exe /c echo SOC-Lab-Test\" /sc once /st 23:59 /f\r\n\r\nTipo de Elevação do Token indica o tipo de token atribuído ao novo processo, de acordo com a política do Controle de Conta de Usuário.\r\n\r\nTipo 1 é um token completo, sem privilégios removidos ou grupos desabilitados. O token completo será usado somente se o Controle de Conta de Usuário estiver desabilitado ou se o usuário tiver a conta de Administrador interno ou uma conta de serviço.\r\n\r\nTipo 2 é um token elevado sem privilégios removidos ou grupos desabilitados. Um token elevado é usado quando o Controle de Conta de Usuário está habilitado e o usuário opta por iniciar o programa usando Executar como administrador. O token elevado também é usado quando um aplicativo é configurado para sempre exigir privilégio administrativo ou privilégio máximo, e o usuário for membro do grupo Administradores.\r\n\r\nTipo 3 é um token limitado com privilégios administrativos removidos e grupos administrativos desabilitados. O token limitado é usado quando o Controle de Conta de Usuário está habilitado, o aplicativo não exige privilégio administrativo e o usuário não opta por iniciar o programa usando Executar como administrado.\"",
+          "version": "2",
+          "systemTime": "2026-12-17T01:21:03.5417861Z",
+          "eventRecordID": "2179927",
+          "threadID": "24004",
+          "computer": "Olavo",
+          "task": "13312",
+          "processID": "4",
+          "severityValue": "AUDIT_SUCCESS",
+          "providerName": "Microsoft-Windows-Security-Auditing"
+        }
+      }
+    },
+    "rule": {
+      "firedtimes": 52,
+      "mail": false,
+      "level": 3,
+      "description": "A process was created.",
+      "groups": [
+        "windows",
+        " WEF"
+      ],
+      "id": "67027"
+    },
+    "location": "EventChannel",
+    "decoder": {
+      "name": "windows_eventchannel"
+    },
+    "id": "1797538422.10959685",
+    "timestamp": "2026-12-17T20:13:42.430+0000"
+  },
+  "fields": {
+    "timestamp": [
+      "2026-12-17T20:13:42.430Z"
+    ]
+  },
+  "sort": [
+    1797538422430
+  ]
+}
