@@ -17,12 +17,12 @@ O projeto simula atividades de um SOC (Security Operations Center), com foco em 
 - **Windows 11:** endpoint monitorado.
 - **Sysmon:** geração de telemetria detalhada do Windows.
 - **Wazuh Agent:** coleta e encaminhamento dos eventos Windows.
-- **systemd-journald:** fonte de eventos Linux coletados localmente.
-- **MITRE ATT&CK:** referência para classificação de técnicas observadas.
+- **systemd-journald:** fonte de eventos Linux coletados localmente pelo Wazuh Logcollector.
+- **MITRE ATT&CK:** referência para classificação dos comportamentos observados.
 
 <img width="1266" height="706" alt="Arquitetura" src="https://github.com/user-attachments/assets/f61abf10-d1b4-43af-9b49-5238e6ac4b14" />
 
-Consulte a documentação detalhada em [`docs/architecture.md`](docs/architecture.md).
+Consulte a [documentação detalhada da arquitetura](docs/architecture.md).
 
 ## Ambiente
 
@@ -37,14 +37,14 @@ Consulte a documentação detalhada em [`docs/architecture.md`](docs/architectur
 | Coleta Windows | Wazuh Agent |
 | Coleta Linux | systemd-journald + Wazuh Logcollector |
 
-**Observação:** a instalação foi validada no Ubuntu 26.04 LTS, mas essa combinação de versão deve ser considerada experimental em relação à matriz oficial de suporte do Wazuh 4.14.
+**Observação sobre compatibilidade:** a instalação foi realizada e validada no Ubuntu Server 26.04 LTS. Entretanto, essa combinação deve ser considerada experimental em relação à matriz oficial de sistemas operacionais suportados pelo Wazuh 4.14. A validação inicial não comprova suporte oficial nem estabilidade de longo prazo.
 
 ## Escopo
 
 - Coleta e análise de eventos Windows e Linux.
 - Monitoramento de autenticação, sessões privilegiadas e execução de processos.
 - Monitoramento de eventos de firewall.
-- Identificação de comportamentos suspeitos.
+- Identificação de comportamentos potencialmente suspeitos.
 - Criação e validação de regras de detecção.
 - Investigação e correlação de alertas.
 - Execução de simulações controladas.
@@ -55,14 +55,16 @@ Consulte a documentação detalhada em [`docs/architecture.md`](docs/architectur
 
 | Origem | Detecção | Resultado |
 |---|---|---|
-| Windows / Sysmon | Evento de criação de processo (Event ID 1) | Regra personalizada `100101` validada |
+| Windows / Sysmon | Criação de processos (Event ID 1) | Regra personalizada `100101` validada |
 | Windows / Security | Criação de processos (Event ID 4688) | Regra nativa `67027` validada |
-| Windows / Sysmon | Execução do PowerShell com parâmetro EncodedCommand | Regra personalizada `100102` validada |
+| Windows / Sysmon | PowerShell com parâmetro `EncodedCommand` | Regra personalizada `100102` validada |
 | Linux / SSH | Eventos de autenticação e sessão | Alertas nativos validados |
 | Linux / sudo | Sessões privilegiadas e execução de comandos | Alertas nativos validados |
 | Linux / UFW | Bloqueio de conexões | Regra personalizada `100201` validada |
 
-As regras personalizadas são mantidas em `local_rules.xml`, sem alterações nas regras nativas do Wazuh.
+As regras personalizadas são mantidas em `local_rules.xml`, sem alterações nos arquivos de regras nativas do Wazuh.
+
+A regra `100101` identifica eventos de criação de processos do Sysmon de forma abrangente. A regra `100102` identifica execuções do PowerShell com os parâmetros `-enc` ou `-EncodedCommand`, conforme as condições configuradas. A regra `100201` identifica registros de bloqueio do UFW.
 
 ## Investigações
 
@@ -70,17 +72,19 @@ As investigações são documentadas com objetivo, evidências, análise, correl
 
 ### Triagem inicial de alertas
 
-1. Análise de execução de PowerShell no Windows.
-2. Análise de sessão privilegiada `su` no Ubuntu Server.
-3. Análise de conexão de entrada bloqueada pelo UFW.
+1. [Evento 01 — PowerShell Process Creation](investigations/event-01-powershell-process.md).
+2. [Evento 02 — Linux Root Session](investigations/event-02-linux-root-session.md).
+3. [Evento 03 — UFW Blocked Network Connection](investigations/event-03-ufw-blocked-connection.md).
+
+As três análises demonstram a importância de interpretar o contexto dos alertas e evitar classificações precipitadas de incidentes.
 
 ### Simulações controladas
 
-1. **PowerShell Execution:** execução de comandos e correlação entre Security 4688 e Sysmon Event ID 1.
-2. **System & Account Discovery:** identificação de informações do usuário e do sistema, com análise de `whoami.exe`, `hostname.exe` e `systeminfo.exe`.
-3. **Scheduled Task Creation & Removal:** criação e remoção controlada de tarefa agendada, com análise de Security 4688 e Sysmon Event ID 1.
+1. [PowerShell Execution](investigations/controlled-simulations/01-powershell-execution/report.md): execução de comandos e correlação entre Security 4688 e Sysmon Event ID 1.
+2. [System & Account Discovery](investigations/controlled-simulations/02-system-account-discovery/report.md): identificação de informações do usuário e do sistema, com análise de `whoami.exe`, `hostname.exe` e `systeminfo.exe`.
+3. [Scheduled Task Creation & Removal](investigations/controlled-simulations/03-scheduled-task/report.md): criação e remoção controlada de tarefa agendada, com análise de Security 4688 e Sysmon Event ID 1.
 
-**Observação:** na terceira simulação, o Security Event ID 4698 não foi recebido. A criação foi confirmada pela consulta ao Agendador de Tarefas e investigada com os eventos de criação de processo disponíveis. A auditoria específica será avaliada em uma etapa futura.
+**Limitação da terceira simulação:** o Security Event ID 4698 não foi recebido. A criação da tarefa foi confirmada pela consulta ao Agendador de Tarefas e investigada por meio dos eventos de criação de processos disponíveis. A configuração da auditoria e da coleta desse evento será avaliada em uma etapa futura.
 
 ## Progresso do projeto
 
@@ -123,26 +127,26 @@ As investigações são documentadas com objetivo, evidências, análise, correl
 
 - [x] Criação e validação da regra personalizada Sysmon `100101`.
 - [x] Validação de regras nativas para eventos Windows.
+- [x] Criação e validação da regra específica PowerShell `100102`.
+- [x] Teste positivo com `-EncodedCommand`.
+- [x] Teste negativo com execução normal do PowerShell.
+- [x] Análise inicial de possíveis falsos positivos.
 - [x] Três triagens iniciais de alertas documentadas.
 - [x] Simulação 01 — PowerShell Execution.
 - [x] Simulação 02 — System & Account Discovery.
 - [x] Simulação 03 — Scheduled Task Creation & Removal.
 - [x] Correlação de eventos Windows Security e Sysmon nas simulações.
-- [x] Criação e validação da regra específica PowerShell `100102`.
-- [x] Teste positivo com `-EncodedCommand`.
-- [x] Teste negativo com execução normal do PowerShell.
-- [x] Análise inicial de possíveis falsos positivos.
 
 ### Documentação e entrega
 
-- [x] Documentação inicial da arquitetura.
+- [x] Documentação da arquitetura.
 - [x] Documentação do hardening.
+- [x] Documentação da instalação do Wazuh.
+- [x] Documentação do monitoramento Windows e Linux.
 - [x] Documentação das três triagens iniciais.
 - [x] Documentação das três simulações controladas.
-- [x] Organização final das evidências e screenshots.
-- [x] Documentação completa das regras personalizadas.
-- [x] Revisão final do README e documentação.
-- [x] Preparação de demonstração técnica do laboratório.
+- [x] Organização das evidências e screenshots.
+- [x] Documentação das regras personalizadas.
 
 ## Estrutura do projeto
 
@@ -160,11 +164,13 @@ wazuh-soc-lab/
 │   ├── windows-telemetry.md
 │   └── wazuh-installation.md
 ├── investigations/
-│   ├── controlled-simulations/
-│   │   ├── 01-powershell-execution/
-│   │   ├── 02-system-account-discovery/
-│   │   └── 03-scheduled-task/
-│   └── initial-triage/
+│   ├── event-01-powershell-process.md
+│   ├── event-02-linux-root-session.md
+│   ├── event-03-ufw-blocked-connection.md
+│   └── controlled-simulations/
+│       ├── 01-powershell-execution/
+│       ├── 02-system-account-discovery/
+│       └── 03-scheduled-task/
 ├── evidence/
 │   ├── infrastructure/
 │   ├── linux/
@@ -172,26 +178,26 @@ wazuh-soc-lab/
 └── README.md
 ```
 
-A estrutura poderá ser ajustada conforme a evolução do laboratório.
+A estrutura representa a organização dos arquivos do projeto e poderá ser ajustada conforme sua evolução.
 
 ## Decisões técnicas
 
 - Wazuh All-in-One para centralizar os componentes do SIEM.
 - Wazuh Agent para monitoramento do endpoint Windows.
-- Journald para coleta local dos eventos Linux.
+- systemd-journald para coleta local dos eventos Linux.
 - Regras personalizadas mantidas em `local_rules.xml`.
-- Archives desabilitados para evitar armazenamento indiscriminado de eventos não alertados.
+- Archives desabilitados para evitar o armazenamento indiscriminado de eventos que não geram alertas.
 - Simulações realizadas em ambiente próprio e controlado.
 - MITRE ATT&CK utilizado como referência de classificação comportamental.
 
+A desativação dos Archives não significa que todos os eventos deixem de ser coletados; significa que o laboratório prioriza o armazenamento e a análise dos alertas gerados pelas regras configuradas.
+
 ## Próximas etapas
 
-- Finalizar a documentação das regras personalizadas.
-- Revisar e organizar as evidências e screenshots.
 - Realizar revisão final de segurança do repositório.
-- Preparar demonstração técnica do laboratório.
-- Avaliar melhorias na auditoria do Windows, incluindo o evento 4698, em uma etapa futura.
-- Realizar Threat Hunting após a conclusão do escopo inicial.
+- Preparar uma demonstração técnica do laboratório.
+- Avaliar melhorias na política de auditoria e na coleta do Windows, incluindo o evento 4698.
+- Desenvolver atividades de Threat Hunting após a conclusão e consolidação do escopo inicial.
 
 ## Tecnologias
 
