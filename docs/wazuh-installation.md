@@ -56,5 +56,10 @@ remain subject to further testing.
 
 ## 7. Current status
 
-Wazuh All-in-One deployed and accessible.
-Windows endpoint integration is pending.
+Wazuh All-in-One successfully deployed and validated.
+
+- Windows 11 endpoint integrated through Wazuh Agent.
+- Sysmon event collection validated.
+- Linux journald monitoring configured.
+- Custom detection rules implemented and tested.
+- Wazuh Dashboard accessible through Windows browser.
