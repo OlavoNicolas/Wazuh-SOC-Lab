@@ -2,39 +2,67 @@
 
 ## 1. Objetivo
 
-Realizar a configuração inicial de segurança do servidor Linux que hospedará a infraestrutura central do laboratório SOC com Wazuh.
+Documentar as medidas iniciais de segurança aplicadas ao servidor Linux responsável por hospedar a infraestrutura central do laboratório SOC com Wazuh.
 
-O objetivo é reduzir a superfície de ataque, restringir acessos administrativos e estabelecer uma configuração inicial segura antes da implantação dos componentes do SIEM.
+O objetivo é reduzir a superfície de ataque, restringir acessos administrativos, proteger os serviços expostos e estabelecer uma configuração inicial segura para a operação do SIEM.
 
 ## 2. Controle de acesso
 
-- Criação de usuário administrativo dedicado: `labSocOlavo`.
-- Utilização de `sudo` para operações privilegiadas.
-- Autenticação SSH por chave Ed25519.
-- Desabilitação do login SSH direto do root.
-- Desabilitação da autenticação SSH por senha após validação do acesso por chave.
-- Proteção da chave privada.
+Foram adotadas as seguintes medidas:
+
+- Criação de um usuário administrativo dedicado: `labSocOlavo`.
+- Utilização de `sudo` para execução de operações privilegiadas.
+- Configuração de autenticação SSH por chave Ed25519.
+- Desabilitação do login SSH direto do usuário `root`.
+- Desabilitação da autenticação SSH por senha após a validação do acesso por chave.
+- Proteção da chave privada SSH, mantida no ambiente local.
+
+Essas medidas reduzem a exposição de credenciais e evitam o uso direto da conta administrativa principal do sistema.
 
 ## 3. Controle de rede
 
-- Configuração do UFW com política de bloqueio de conexões de entrada.
-- Liberação das portas necessárias ao gerenciamento da VPS.
-- Configuração complementar do firewall disponibilizado pela Hostinger.
-- Restrição das portas destinadas aos serviços administrativos e de monitoramento.
+Foram configuradas duas camadas de proteção de rede:
+
+- UFW no sistema operacional, com política padrão de bloqueio de conexões de entrada.
+- Firewall disponibilizado pela Hostinger, com regras complementares de acesso.
+
+As portas necessárias à operação do laboratório foram liberadas conforme sua finalidade:
+
+| Porta | Protocolo | Finalidade |
+|---|---|---|
+| 443 | TCP | Acesso ao Wazuh Dashboard |
+| 1514 | TCP | Comunicação dos agentes com o Wazuh Manager |
+| 1515 | TCP | Registro e enrollment de agentes |
+
+As portas administrativas e internas dos componentes do Wazuh, como as utilizadas pelo Indexer e pela API, não devem ficar expostas publicamente sem necessidade.
+
+O acesso às portas liberadas deve ser restringido por origem sempre que possível.
 
 ## 4. Proteção do sistema operacional
 
+Foram realizadas as seguintes configurações:
+
 - Instalação e configuração do Fail2ban para proteção contra tentativas repetidas de autenticação.
-- Instalação do `unattended-upgrades` para automatização de atualizações de segurança.
-- Instalação de ferramentas administrativas: OpenSSH, curl, wget, nano e htop.
-- Utilização de atualizações periódicas do sistema operacional.
+- Instalação e configuração do `unattended-upgrades` para automatização de atualizações de segurança.
+- Instalação de ferramentas administrativas, incluindo OpenSSH, curl, wget, nano e htop.
+- Aplicação de atualizações periódicas do sistema operacional.
+
+O objetivo é manter o ambiente atualizado e reduzir riscos associados a vulnerabilidades conhecidas.
 
 ## 5. Backup e recuperação
 
-- Configuração de backups semanais disponibilizados pela Hostinger.
-- Criação de snapshot após a conclusão das configurações iniciais de hardening.
+A estratégia de recuperação da infraestrutura contempla:
+
+- Backups semanais disponibilizados pela Hostinger.
+- Snapshot da VPS após a conclusão das configurações iniciais de hardening.
+
+Esses mecanismos permitem recuperar o ambiente em situações de falha ou necessidade de restauração.
+
+**Nota:** manter a afirmação sobre o snapshot como realizado somente se sua criação tiver sido efetivamente confirmada no painel da Hostinger.
 
 ## 6. Segurança da conta do provedor
+
+Foram adotadas medidas de proteção para a conta utilizada na administração da VPS:
 
 - Ativação da autenticação de dois fatores (2FA) na conta Hostinger.
 - Utilização de senha forte e exclusiva.
@@ -42,16 +70,30 @@ O objetivo é reduzir a superfície de ataque, restringir acessos administrativo
 
 ## 7. Validação
 
-Foram realizadas verificações dos seguintes componentes:
+Foram realizadas verificações para avaliar a aplicação das medidas de hardening:
 
-- Estado e regras do UFW.
+- Estado do UFW e suas regras de entrada.
 - Parâmetros efetivos de configuração do SSH.
 - Estado do serviço Fail2ban e da proteção SSH.
-- Estado do mecanismo de atualizações automáticas.
+- Configuração do mecanismo de atualizações automáticas.
 - Disponibilidade de memória, armazenamento e processamento.
+- Acessibilidade dos serviços necessários ao funcionamento do laboratório.
 
-## 8. Próxima etapa
+As verificações permitiram confirmar o funcionamento dos controles básicos de segurança e a disponibilidade dos recursos da VPS para hospedar o ambiente SOC.
 
-Após a preparação e validação da infraestrutura, será realizada a implantação do Wazuh All-in-One, incluindo Wazuh Server, Indexer e Dashboard.
+## 8. Relação com a infraestrutura Wazuh
 
-**Observação:** este documento registra a configuração inicial de segurança da infraestrutura. As configurações poderão ser revisadas e aprimoradas durante a evolução do laboratório.
+Após a preparação da VPS, foi realizada a implantação do Wazuh All-in-One, reunindo os seguintes componentes no servidor:
+
+- Wazuh Manager.
+- Wazuh Indexer.
+- Wazuh Dashboard.
+- Filebeat.
+
+A comunicação com o endpoint Windows 11 ocorre por meio das portas destinadas aos agentes, enquanto os eventos locais do Ubuntu são coletados diretamente pelo Wazuh Logcollector a partir do journald.
+
+## 9. Considerações finais
+
+O hardening representa a camada inicial de proteção da infraestrutura do laboratório. As medidas adotadas reduzem a exposição dos serviços, fortalecem o controle de acesso administrativo e estabelecem uma base para a operação do ambiente de monitoramento.
+
+As configurações poderão ser revisadas e aprimoradas conforme a evolução do laboratório e a identificação de novas necessidades de segurança.
