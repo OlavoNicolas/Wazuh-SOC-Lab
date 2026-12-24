@@ -64,7 +64,11 @@ A confirmação de que o Terminal foi aberto manualmente e de que a elevação e
 
 O evento apresenta características compatíveis com a abertura de uma sessão PowerShell pelo Windows Terminal.
 
-Não foram identificados indicadores suficientes para classificá-lo como atividade maliciosa.
+O caminho do executável e a relação entre processo pai e processo filho são compatíveis com uma execução legítima.
+
+O nível de integridade High indica um contexto de execução elevado, que merece validação conforme a atividade esperada do usuário.
+
+Não foram identificados indicadores suficientes para classificar o evento como malicioso.
 
 ## 07 - Evidência
 <img width="1917" height="1077" alt="Sysmon_event1 Wazuh log triagem" src="https://github.com/user-attachments/assets/3459c9e7-922d-4710-b605-ef2c42971190" />
