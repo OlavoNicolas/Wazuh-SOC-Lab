@@ -43,11 +43,4 @@ A integração de telemetria Sysmon com o Wazuh foi validada.
 
 O teste demonstrou a capacidade de coletar e interpretar eventos de criação de processos no endpoint Windows.
 
-### Próximas atividades
-
-- Desenvolvimento de regras personalizadas.
-- Seleção de eventos relevantes para geração de alertas.
-- Validação de detecções no Wazuh Dashboard.
-- Investigações baseadas em evidências.
-
 **Observação:** o armazenamento de todos os eventos via Wazuh Archives permanece desabilitado. O laboratório prioriza a geração seletiva de alertas por meio de regras.
