@@ -1,4 +1,4 @@
-# Wazuh — Custom Detection Rules
+# Wazuh - Custom Detection Rules
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ As regras são centralizadas no arquivo `local_rules.xml`, localizado originalme
 
 ## Regras implementadas
 
-### 1. Sysmon — Process Creation
+### 1. Sysmon - Process Creation
 
 | Propriedade | Valor |
 |---|---|
@@ -39,9 +39,67 @@ Permitir a visualização de atividades de criação de processos no endpoint Wi
 
 **Validação:**
 
-Regra testada e validada no ambiente do laboratório, com geração de alerta no Wazuh.
+Regra testada e validada no ambiente do laboratório, com geração de alertas reais no Wazuh.
 
-### 2. UFW — Blocked Network Connection
+**Limitação conhecida:**
+
+A regra é abrangente e pode gerar muitos alertas, pois identifica eventos de criação de processos sem distinguir, por si só, atividades legítimas de comportamentos suspeitos.
+
+---
+
+### 2. Windows - PowerShell EncodedCommand
+
+| Propriedade | Valor |
+|---|---|
+| Rule ID | `100102` |
+| Nível | 7 |
+| Origem | Windows 11 |
+| Fonte | Sysmon |
+| Event ID | 1 - Process Create |
+| Regra de referência | `92057` |
+| MITRE ATT&CK | `T1059.001` - PowerShell |
+
+**Descrição:**
+
+Identifica a execução do PowerShell utilizando os parâmetros `-EncodedCommand` ou `-enc`.
+
+A regra utiliza duas condições:
+
+- `win.eventdata.image`: verifica se o executável corresponde a `powershell.exe`.
+- `win.eventdata.commandLine`: verifica a presença do parâmetro `-enc` ou `-EncodedCommand`.
+
+As expressões regulares utilizam PCRE2 e não diferenciam letras maiúsculas de minúsculas.
+
+As duas condições precisam ser satisfeitas para que o alerta seja gerado.
+
+**Objetivo de monitoramento:**
+
+Identificar uma forma de execução do PowerShell que merece atenção durante uma investigação de segurança.
+
+O uso de comandos codificados pode ser observado em atividades maliciosas, mas também pode ocorrer em scripts administrativos e operações legítimas.
+
+**Validação:**
+
+- Teste positivo realizado com execução de PowerShell utilizando `-EncodedCommand`.
+- Alerta real confirmado no Wazuh.
+- Regra `100102` acionada com nível 7.
+- Teste negativo realizado com execução normal do PowerShell, sem o parâmetro codificado.
+- A execução normal não acionou a regra `100102`.
+
+**Limitações conhecidas:**
+
+- A regra identifica o uso do parâmetro, não o conteúdo ou a intenção do comando.
+- Um comando codificado não representa necessariamente atividade maliciosa.
+- A regra não identifica todas as formas possíveis de execução suspeita do PowerShell.
+- O alerta precisa ser analisado considerando usuário, processo pai, linha de comando, contexto e demais eventos disponíveis.
+
+**Interpretação:**
+
+A regra representa uma detecção comportamental específica, não uma confirmação de comprometimento.
+
+---
+
+### 3. UFW - Blocked Network Connection
 
 | Propriedade | Valor |
 |---|---|
@@ -49,6 +107,7 @@ Regra testada e validada no ambiente do laboratório, com geração de alerta no
 | Nível | 5 |
 | Origem | Ubuntu Server |
 | Fonte | systemd-journald / kernel |
+| Decoder | `kernel` |
 | Condição | `UFW BLOCK` |
 
 **Descrição:**
@@ -74,13 +133,23 @@ Gerar alertas para tentativas de conexão bloqueadas pelo firewall do servidor, 
 
 A regra identifica o bloqueio, mas ainda não extrai endereços IP, portas de origem ou destino como campos estruturados.
 
+---
+
 ## Severidade
 
-As duas regras utilizam nível 5.
+As regras possuem níveis diferentes, conforme sua finalidade:
 
-Esse nível representa a classificação configurada para essas detecções no laboratório. A severidade deve ser interpretada considerando o contexto, a frequência, a origem e os demais elementos do evento.
+| Regra | Nível | Finalidade |
+|---|---:|---|
+| `100101` | 5 | Monitoramento abrangente de criação de processos |
+| `100102` | 7 | Identificação de PowerShell com comando codificado |
+| `100201` | 5 | Monitoramento de conexões bloqueadas pelo UFW |
 
-Um evento de criação de processo ou um bloqueio de firewall, isoladamente, não comprova atividade maliciosa.
+Os níveis representam a classificação configurada para essas detecções no laboratório. Não devem ser interpretados isoladamente como uma medida definitiva da gravidade de um incidente.
+
+A severidade deve ser analisada considerando o contexto, a frequência, a origem e os demais elementos do evento.
+
+Um evento de criação de processo, o uso de `EncodedCommand` ou um bloqueio de firewall, isoladamente, não comprova atividade maliciosa.
 
 ## Validação das regras
 
@@ -90,14 +159,17 @@ Após a validação, o serviço Wazuh Manager foi reiniciado quando necessário,
 
 `/var/ossec/logs/alerts/alerts.json`
 
+A validação da regra `100102` também incluiu testes positivos e negativos com eventos reais do Windows.
+
 ## Considerações
 
 - As regras nativas do Wazuh não foram modificadas.
 - As regras personalizadas estão centralizadas em `local_rules.xml`.
 - Os IDs personalizados utilizam a faixa `100xxx`.
 - O armazenamento de archives permanece desabilitado.
-- As regras poderão ser aprimoradas conforme o desenvolvimento das investigações do laboratório.
+- As detecções foram validadas no ambiente controlado do laboratório.
+- As regras poderão ser aprimoradas conforme o desenvolvimento de novas investigações.
 
 ---
 
-Escopo: Windows Endpoint Monitoring · Linux Monitoring · Custom Detection Rules
+**Escopo:** Windows Endpoint Monitoring · Linux Monitoring · Custom Detection Rules · PowerShell Monitoring · MITRE ATT&CK
