@@ -4,11 +4,11 @@
 
 O projeto consiste na implementação de um laboratório de monitoramento, detecção e investigação de eventos de segurança utilizando Wazuh, Sysmon, Windows 11 e Ubuntu Server.
 
-O objetivo é construir um ambiente centralizado para coleta, análise e investigação de eventos, simulando atividades comuns de um ambiente SOC (Security Operations Center).
+O objetivo é construir um ambiente centralizado para coleta, análise e investigação de eventos, simulando atividades comuns de um SOC (Security Operations Center).
 
 A infraestrutura utiliza uma VPS Linux como servidor central do Wazuh e também como fonte de eventos do próprio sistema operacional. Um endpoint Windows 11 complementa o ambiente, permitindo monitorar atividades de processos e eventos de segurança.
 
-O laboratório contempla a coleta de telemetria, aplicação de regras de detecção, análise de alertas e documentação de investigações, com referência ao framework MITRE ATT&CK quando aplicável.
+O laboratório contempla a coleta de telemetria, aplicação de regras de detecção, análise de alertas, investigações e simulações controladas, com referência ao framework MITRE ATT&CK quando aplicável.
 
 ## 2. Componentes da arquitetura
 
@@ -24,7 +24,7 @@ O laboratório contempla a coleta de telemetria, aplicação de regras de detec�
 | Telemetria Windows | Sysmon | Registrar atividades detalhadas do Windows |
 | Coleta Windows | Wazuh Agent | Coletar e encaminhar eventos ao servidor central |
 | Detecção personalizada | Wazuh Rules | Criar e ajustar regras específicas do laboratório |
-| Framework | MITRE ATT&CK | Classificar comportamentos e técnicas de ataque |
+| Framework | MITRE ATT&CK | Classificar comportamentos e técnicas observadas |
 | Documentação | GitHub | Registrar configurações, regras, evidências e investigações |
 
 ## 3. Infraestrutura
@@ -83,6 +83,13 @@ O Sysmon registra atividades do endpoint, enquanto o Wazuh Agent coleta os event
 
 A coleta local foi configurada por meio do seguinte bloco em `/var/ossec/etc/ossec.conf`:
 
+```xml
+<localfile>
+  <log_format>journald</log_format>
+  <location>journald</location>
+</localfile>
+```
+
 Como o Wazuh Manager está instalado no mesmo servidor que fornece os eventos, não foi necessário utilizar um agente adicional ou encaminhamento Syslog para essa coleta local.
 
 ### 4.3. Fontes Linux validadas
@@ -93,7 +100,57 @@ Como o Wazuh Manager está instalado no mesmo servidor que fornece os eventos, n
 | sudo | Sessões privilegiadas e execução de comandos | Coleta e alertas nativos validados |
 | UFW | Conexões bloqueadas pelo firewall | Coleta e regra personalizada validadas |
 
-## 5. Representação da arquitetura
+## 5. Detecções implementadas
+
+As regras personalizadas foram centralizadas no arquivo `local_rules.xml`, sem alterações diretas nas regras nativas do Wazuh.
+
+| Rule ID | Origem | Descrição | Nível |
+|---|---|---|---:|
+| `100101` | Windows / Sysmon | Monitoramento de criação de processos (Event ID 1) | 5 |
+| `100102` | Windows / Sysmon | Execução do PowerShell com `-EncodedCommand` ou `-enc` | 7 |
+| `100201` | Ubuntu / UFW | Identificação de conexões bloqueadas pelo firewall | 5 |
+
+### 5.1. Regra 100101 — Sysmon Process Creation
+
+Utiliza a regra nativa `61603` como referência para identificar eventos de criação de processos.
+
+A descrição do alerta apresenta informações sobre executável, usuário e processo pai.
+
+É uma regra abrangente, destinada ao monitoramento de criação de processos e ao fornecimento de contexto para investigações.
+
+### 5.2. Regra 100102 — PowerShell EncodedCommand
+
+Utiliza a regra nativa `92057` como referência e verifica duas condições:
+
+- O caminho do executável corresponde a `powershell.exe`.
+- A linha de comando contém `-enc` ou `-EncodedCommand`.
+
+A detecção foi validada com um comando codificado benigno, gerando alerta real de nível 7.
+
+Também foi realizado teste negativo com execução normal do PowerShell, sem o parâmetro codificado, que não acionou a regra.
+
+Mapeamento MITRE ATT&CK: `T1059.001` — PowerShell.
+
+O uso de comandos codificados não representa necessariamente atividade maliciosa. A regra identifica um comportamento que merece análise contextual.
+
+### 5.3. Regra 100201 — UFW Blocked Network Connection
+
+Utiliza o decoder `kernel` e a correspondência `UFW BLOCK` para identificar conexões bloqueadas pelo firewall.
+
+A regra foi validada com `wazuh-logtest` e com a confirmação de alertas reais no arquivo `alerts.json`.
+
+A implementação identifica o bloqueio, mas não extrai endereços IP e portas como campos estruturados.
+
+### 5.4. Regras nativas
+
+Além das regras personalizadas, foram validadas detecções nativas do Wazuh:
+
+- Regra `67027`: criação de processos por meio do Windows Security Event ID 4688.
+- Regras nativas de autenticação SSH e sessões privilegiadas no Linux.
+
+As regras nativas complementam as detecções personalizadas e permitem observar diferentes fontes de telemetria.
+
+## 6. Representação da arquitetura
 
 ```mermaid
 flowchart TD
@@ -120,7 +177,7 @@ flowchart TD
         J["Native and Custom Rules"]
         K["Alerts JSON"]
         L["Filebeat"]
-        
+
         H --> I --> J --> K --> L
     end
 
@@ -145,7 +202,7 @@ flowchart TD
     L --> M
 ```
 
-## 6. Segurança da infraestrutura
+## 7. Segurança da infraestrutura
 
 Antes e durante a implantação do Wazuh, foram realizadas medidas de hardening na VPS:
 
@@ -158,7 +215,7 @@ Antes e durante a implantação do Wazuh, foram realizadas medidas de hardening 
 - Instalação e configuração do Fail2ban.
 - Atualizações automáticas de segurança.
 - Autenticação de dois fatores na conta do provedor.
-- Criação de snapshot inicial e planejamento de backups periódicos.
+- Snapshot inicial e planejamento de backups periódicos.
 
 As portas de comunicação foram liberadas conforme a necessidade dos componentes, evitando exposição desnecessária de serviços.
 
@@ -172,7 +229,7 @@ Portas principais utilizadas:
 
 A exposição dos serviços administrativos e de armazenamento foi evitada.
 
-## 7. Decisões técnicas
+## 8. Decisões técnicas
 
 - Implantação Wazuh All-in-One para simplificar a infraestrutura do laboratório.
 - Utilização do Wazuh Agent para coleta de eventos Windows.
@@ -181,29 +238,28 @@ A exposição dos serviços administrativos e de armazenamento foi evitada.
 - Manutenção das regras nativas do Wazuh sem alterações diretas.
 - Centralização das regras personalizadas em `local_rules.xml`.
 - Manutenção do armazenamento de archives desabilitado, evitando a retenção indiscriminada de eventos que não geram alertas.
+- Realização de simulações em ambiente próprio e controlado.
+- Utilização do MITRE ATT&CK como referência de classificação comportamental, sem tratar o mapeamento como confirmação de atividade maliciosa.
 
-## 8. Objetivos técnicos
+## 9. Investigações realizadas
 
-- Centralizar eventos de segurança de endpoints.
-- Monitorar atividades de autenticação e execução de processos.
-- Identificar comportamentos suspeitos.
-- Analisar e correlacionar eventos.
-- Criar e ajustar regras de detecção.
-- Investigar alertas e documentar evidências.
-- Relacionar comportamentos observados às técnicas MITRE ATT&CK.
+O laboratório contempla três triagens iniciais e três simulações controladas, documentadas individualmente.
 
-## 9. Escopo das investigações
+### 9.1. Triagem inicial de alertas
 
-Serão documentadas três investigações controladas, contendo:
+1. **PowerShell no Windows:** análise de evento de criação de processo, considerando usuário, processo pai e nível de integridade.
+2. **Sessão privilegiada no Ubuntu Server:** análise de evento PAM relacionado à abertura de sessão `su` para root.
+3. **Conexão bloqueada pelo UFW:** análise de tráfego de entrada bloqueado, considerando endereço IP de origem, porta de destino e reputação externa da origem.
 
-- Contexto e objetivo.
-- Hipótese investigativa.
-- Evidências coletadas.
-- Análise dos eventos.
-- Classificação de severidade.
-- Técnica MITRE ATT&CK relacionada, quando aplicável.
-- Correlação de horários, usuários, endereços IP e processos, quando disponíveis.
-- Conclusão e ações recomendadas.
+### 9.2. Simulações controladas
+
+1. **PowerShell Execution:** execução controlada de comandos e correlação entre Windows Security 4688 e Sysmon Event ID 1.
+2. **System & Account Discovery:** identificação de informações do usuário e do sistema, com análise de `whoami.exe`, `hostname.exe` e `systeminfo.exe`.
+3. **Scheduled Task Creation & Removal:** criação e remoção controlada de tarefa agendada, com análise de Windows Security 4688 e Sysmon Event ID 1.
+
+**Limitação observada na terceira simulação:** o Security Event ID 4698 não foi recebido pelo Wazuh. A criação da tarefa foi confirmada por consulta ao Agendador de Tarefas e investigada utilizando os eventos de criação de processo disponíveis. A auditoria específica não foi ampliada nesta etapa do laboratório.
+
+As investigações consideraram contexto, evidências, correlação de eventos, classificação e conclusão, com mapeamento MITRE ATT&CK quando aplicável.
 
 ## 10. Estado da implementação
 
@@ -217,18 +273,23 @@ Serão documentadas três investigações controladas, contendo:
 - Instalação e configuração do Sysmon no Windows 11.
 - Instalação e integração do Wazuh Agent.
 - Coleta e validação de eventos Sysmon no Wazuh.
+- Validação de eventos Windows Security 4688.
 - Validação da coleta Linux por meio do journald.
 - Validação de eventos de SSH e sudo.
-- Criação e validação da regra personalizada UFW `100201`.
-- Validação de alertas reais no ambiente.
+- Criação e validação das regras personalizadas `100101`, `100102` e `100201`.
+- Validação de regras nativas do Wazuh.
+- Testes positivos e negativos da regra PowerShell `100102`.
+- Realização e documentação das três triagens iniciais.
+- Realização e documentação das três simulações controladas.
+- Correlação de eventos Windows Security e Sysmon.
 - Documentação inicial da arquitetura e do hardening.
 
-### Em andamento / Pendente
+### Finalização do projeto
 
-- Consolidação das evidências e configurações no GitHub.
-- Realização e documentação de três investigações.
-- Criação e validação de detecções adicionais.
-- Revisão final e preparação da demonstração do laboratório.
+- Revisão e consolidação das evidências no GitHub.
+- Revisão dos relatórios investigativos.
+- Revisão final da documentação.
+- Preparação da demonstração técnica do laboratório.
 
 ## 11. Tecnologias
 
