@@ -172,4 +172,7 @@ A validação da regra `100102` também incluiu testes positivos e negativos com
 
 ---
 
+<img width="1917" height="1077" alt="Regra 102 local" src="https://github.com/user-attachments/assets/a4886f8a-4eee-4f11-9769-7c1924d829e7" />
+
+
 **Escopo:** Windows Endpoint Monitoring · Linux Monitoring · Custom Detection Rules · PowerShell Monitoring · MITRE ATT&CK
