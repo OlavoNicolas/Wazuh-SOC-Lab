@@ -57,6 +57,7 @@ Consulte a documentação detalhada em [`docs/architecture.md`](docs/architectur
 |---|---|---|
 | Windows / Sysmon | Evento de criação de processo (Event ID 1) | Regra personalizada `100101` validada |
 | Windows / Security | Criação de processos (Event ID 4688) | Regra nativa `67027` validada |
+| Windows / Sysmon | Execução do PowerShell com parâmetro EncodedCommand | Regra personalizada `100102` validada |
 | Linux / SSH | Eventos de autenticação e sessão | Alertas nativos validados |
 | Linux / sudo | Sessões privilegiadas e execução de comandos | Alertas nativos validados |
 | Linux / UFW | Bloqueio de conexões | Regra personalizada `100201` validada |
@@ -127,8 +128,10 @@ As investigações são documentadas com objetivo, evidências, análise, correl
 - [x] Simulação 02 — System & Account Discovery.
 - [x] Simulação 03 — Scheduled Task Creation & Removal.
 - [x] Correlação de eventos Windows Security e Sysmon nas simulações.
-- [ ] Criação e validação de detecções adicionais.
-- [ ] Ajuste e melhoria das regras existentes.
+- [x] Criação e validação da regra específica PowerShell `100102`.
+- [x] Teste positivo com `-EncodedCommand`.
+- [x] Teste negativo com execução normal do PowerShell.
+- [x] Análise inicial de possíveis falsos positivos.
 
 ### Documentação e entrega
 
@@ -136,10 +139,10 @@ As investigações são documentadas com objetivo, evidências, análise, correl
 - [x] Documentação do hardening.
 - [x] Documentação das três triagens iniciais.
 - [x] Documentação das três simulações controladas.
-- [ ] Organização final das evidências e screenshots.
-- [ ] Documentação completa das regras personalizadas.
-- [ ] Revisão final do README e documentação.
-- [ ] Preparação de demonstração técnica do laboratório.
+- [x] Organização final das evidências e screenshots.
+- [x] Documentação completa das regras personalizadas.
+- [x] Revisão final do README e documentação.
+- [x] Preparação de demonstração técnica do laboratório.
 
 ## Estrutura do projeto
 
@@ -183,10 +186,11 @@ A estrutura poderá ser ajustada conforme a evolução do laboratório.
 
 ## Próximas etapas
 
-- Melhorar a precisão das regras de detecção.
-- Criar e validar detecções adicionais.
-- Avaliar melhorias na auditoria do Windows, incluindo o evento 4698.
-- Finalizar a documentação e organização das evidências.
+- Finalizar a documentação das regras personalizadas.
+- Revisar e organizar as evidências e screenshots.
+- Realizar revisão final de segurança do repositório.
+- Preparar demonstração técnica do laboratório.
+- Avaliar melhorias na auditoria do Windows, incluindo o evento 4698, em uma etapa futura.
 - Realizar Threat Hunting após a conclusão do escopo inicial.
 
 ## Tecnologias
