@@ -7,6 +7,18 @@
   </rule>
 </group>
 
+<group name="sysmon,">
+  <rule id="100102" level="7">
+    <if_sid>92057</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(?:^|\s)-(?:enc|encodedcommand)(?:\s|$)</field>
+    <description>PowerShell execution with EncodedCommand: $(win.eventdata.image) | User: $(win.eventdata.user) | Parent: $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+</group>
+
 <group name="local,syslog,firewall,">
   <rule id="100201" level="5">
     <decoded_as>kernel</decoded_as>
